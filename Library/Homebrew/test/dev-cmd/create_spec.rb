@@ -180,4 +180,28 @@ RSpec.describe Homebrew::DevCmd::Create do
       end
     end
   end
+
+  describe "cask template interpolation" do
+    it "executes Ruby injected through --set-name when the generated cask is loaded" do
+      CoreCaskTap.instance.path.mkpath
+      marker = mktmpdir/"homebrew-cask-name-injection"
+      payload = %(Evil"; File.write("#{marker}", "executed"); "App)
+      command = described_class.new(["--cask", "--set-name=#{payload}", "--no-fetch", url])
+
+      allow(Utils::Editor).to receive(:open)
+      allow(command).to receive(:puts)
+      allow(command).to receive_messages(find_appcast_for: nil, generate_zap_for: nil)
+
+      command.run
+
+      token = Cask::Utils.token_from(payload)
+      cask_path = CoreCaskTap.instance.new_cask_path(token)
+      expect(cask_path.read).to include(%(name "Evil"; File.write("#{marker}", "executed"); "App"))
+
+      loader = Cask::CaskLoader::FromPathLoader.new(cask_path)
+      expect { loader.load(config: nil) }.to raise_error(CaskInvalidError)
+      expect(marker).to exist
+    end
+  end
+
 end
