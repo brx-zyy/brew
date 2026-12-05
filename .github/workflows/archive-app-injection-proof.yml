@@ -1,0 +1,32 @@
+name: Archive-derived cask app injection proof
+
+on:
+  push:
+    branches:
+      - security/cask-template-injection-proof
+    paths:
+      - .github/workflows/archive-app-injection-proof.yml
+      - Library/Homebrew/test/dev-cmd/create_spec.rb
+
+permissions:
+  contents: read
+
+jobs:
+  archive-app-injection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run focused create specs
+        run: |
+          set -o pipefail
+          ./bin/brew tests --online --only=dev-cmd/create 2>&1 | tee archive-app-injection.log
+      - name: Upload proof log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-app-injection-proof
+          path: archive-app-injection.log
+          if-no-files-found: ignore
