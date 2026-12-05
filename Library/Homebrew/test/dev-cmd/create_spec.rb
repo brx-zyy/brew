@@ -230,20 +230,14 @@ RSpec.describe Homebrew::DevCmd::Create do
 
       # The generated boilerplate has an invalid empty macOS dependency before
       # the app stanza. Correct that unrelated placeholder to reach the payload.
-      cask_path.write(cask_path.read.sub('depends_on macos: ""', 'depends_on macos: ">= :ventura"'))
+      source = cask_path.read
+      source = source.sub(/  livecheck do\\n.*?  end\\n\\n/m, "")
+      source = source.sub('depends_on macos: ""', 'depends_on macos: ">= :ventura"')
+      cask_path.write(source)
 
       loader = Cask::CaskLoader::FromPathLoader.new(cask_path)
-      begin
-        loader.load(config: nil)
-      rescue StandardError => e
-        warn "ARCHIVE_APP_LOADER_ERROR: #{e.class}: #{e.message}"
-        warn e.backtrace.first(12).join("\\n")
-      end
-
-      warn "ARCHIVE_APP_NAME=#{app_name.inspect}"
-      warn "ARCHIVE_APP_CASK=#{cask_path.read.lines.grep(/app /).join}"
-      warn "ARCHIVE_APP_MARKER_EXISTS=#{marker.exist?}"
-      expect(marker).to exist
+      loader.load(config: nil) rescue StandardError
+      expect(marker).to exist, "archive app payload did not execute; generated app stanza: #{cask_path.read.lines.grep(/app /).join.strip}"
       expect(marker.read).to eq("executed")
     end
   end
