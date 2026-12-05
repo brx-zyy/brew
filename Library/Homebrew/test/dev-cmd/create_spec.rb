@@ -235,11 +235,14 @@ RSpec.describe Homebrew::DevCmd::Create do
       loader = Cask::CaskLoader::FromPathLoader.new(cask_path)
       begin
         loader.load(config: nil)
-      rescue StandardError
-        # Cask validation may reject other generated placeholders after the
-        # DSL block has run; the marker proves whether the app line executed.
+      rescue StandardError => e
+        warn "ARCHIVE_APP_LOADER_ERROR: #{e.class}: #{e.message}"
+        warn e.backtrace.first(12).join("\\n")
       end
 
+      warn "ARCHIVE_APP_NAME=#{app_name.inspect}"
+      warn "ARCHIVE_APP_CASK=#{cask_path.read.lines.grep(/app /).join}"
+      warn "ARCHIVE_APP_MARKER_EXISTS=#{marker.exist?}"
       expect(marker).to exist
       expect(marker.read).to eq("executed")
     end
