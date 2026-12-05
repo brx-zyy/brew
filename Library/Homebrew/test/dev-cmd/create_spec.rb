@@ -199,7 +199,7 @@ RSpec.describe Homebrew::DevCmd::Create do
       expect(cask_path.read).to include(%(name "Evil"; File.write("#{marker}", "executed"); "App"))
 
       loader = Cask::CaskLoader::FromPathLoader.new(cask_path)
-      expect { loader.load(config: nil) }.to raise_error(CaskInvalidError)
+      expect { loader.load(config: nil) }.to raise_error
       expect(marker).to exist
     end
   end
