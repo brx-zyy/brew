@@ -231,7 +231,7 @@ RSpec.describe Homebrew::DevCmd::Create do
       # The generated boilerplate has an invalid empty macOS dependency before
       # the app stanza. Correct that unrelated placeholder to reach the payload.
       source = cask_path.read
-      source = source.sub(/  livecheck do.*?^  end\\n/m, "")
+      source = source.sub(/  livecheck do[\\s\\S]*?  end/, "")
       source = source.sub('depends_on macos: ""', 'depends_on macos: ">= :ventura"')
       cask_path.write(source)
 
