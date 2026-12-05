@@ -232,7 +232,7 @@ RSpec.describe Homebrew::DevCmd::Create do
       # the app stanza. Correct that unrelated placeholder to reach the payload.
       source = cask_path.read
       source = source.sub('url ""', 'url "https://example.com"').sub('strategy ""', "strategy :page_match")
-      source = source.sub('depends_on macos: ""', 'depends_on macos: ">= :ventura"')
+      source = source.sub('depends_on macos: ""', 'depends_on macos: :ventura')
       cask_path.write(source)
 
       loader = Cask::CaskLoader::FromPathLoader.new(cask_path)
