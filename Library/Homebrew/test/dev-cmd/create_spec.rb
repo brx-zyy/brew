@@ -236,8 +236,13 @@ RSpec.describe Homebrew::DevCmd::Create do
       cask_path.write(source)
 
       loader = Cask::CaskLoader::FromPathLoader.new(cask_path)
-      loader.load(config: nil) rescue StandardError
-      expect(marker).to exist, "archive app payload did not execute; generated app stanza: #{cask_path.read.lines.grep(/app /).join.strip}"
+      load_error = nil
+      begin
+        loader.load(config: nil)
+      rescue StandardError => e
+        load_error = "#{e.class}: #{e.message}"
+      end
+      expect(marker).to exist, "archive app payload did not execute; loader_error=#{load_error.inspect}; generated app stanza: #{cask_path.read.lines.grep(/app /).join.strip}"
       expect(marker.read).to eq("executed")
     end
   end
